@@ -70,11 +70,11 @@ export default function TimeSeriesChart({ data }: TimeSeriesChartProps) {
       },
       tooltip: {
         callbacks: {
-          title: function(context: any) {
+          title: function(context: Array<{ label: string }>) {
             const date = context[0].label;
             return format(new Date(date), 'MMM dd, yyyy');
           },
-          label: function(context: any) {
+          label: function(context: { dataset: { label?: string }, parsed: { y: number } }) {
             const label = context.dataset.label || '';
             const value = context.parsed.y;
             return `${label}: ${value}%`;
@@ -89,7 +89,7 @@ export default function TimeSeriesChart({ data }: TimeSeriesChartProps) {
           color: '#f3f4f6',
         },
         ticks: {
-          callback: function(value: any) {
+          callback: function(value: string | number) {
             return value + '%';
           }
         }
@@ -99,7 +99,7 @@ export default function TimeSeriesChart({ data }: TimeSeriesChartProps) {
           display: false,
         },
         ticks: {
-          callback: function(value: any, index: number) {
+          callback: function(value: string | number, index: number) {
             if (index % 5 === 0) {
               const date = data[index]?.date;
               return date ? format(new Date(date), 'MMM dd') : '';

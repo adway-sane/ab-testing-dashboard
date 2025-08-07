@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import { mockData } from '@/data/mockData';
 import { 
   BarChart3, 
   TrendingUp, 
@@ -78,8 +78,6 @@ interface FunnelData {
   }>;
 }
 
-const API_BASE_URL = 'http://localhost:3001/api';
-
 export default function Dashboard() {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [testGroups, setTestGroups] = useState<TestGroup[]>([]);
@@ -89,33 +87,29 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchData = async () => {
+  const loadData = () => {
     try {
       setLoading(true);
       setError(null);
 
-      const [overviewRes, cohortsRes, timeSeriesRes, funnelRes] = await Promise.all([
-        axios.get(`${API_BASE_URL}/ab-testing/overview`),
-        axios.get(`${API_BASE_URL}/ab-testing/cohorts`),
-        axios.get(`${API_BASE_URL}/ab-testing/time-series`),
-        axios.get(`${API_BASE_URL}/ab-testing/funnel`)
-      ]);
-
-      setSummary(overviewRes.data.data.summary);
-      setTestGroups(overviewRes.data.data.testGroups);
-      setCohorts(cohortsRes.data.data);
-      setTimeSeriesData(timeSeriesRes.data.data);
-      setFunnelData(funnelRes.data.data);
+      // Simulate loading delay for better UX
+      setTimeout(() => {
+        setSummary(mockData.summary);
+        setTestGroups(mockData.testGroups);
+        setCohorts(mockData.cohorts);
+        setTimeSeriesData(mockData.timeSeriesData);
+        setFunnelData(mockData.funnelData);
+        setLoading(false);
+      }, 1000);
     } catch (err) {
-      console.error('Error fetching data:', err);
-      setError('Failed to fetch dashboard data. Make sure the backend server is running.');
-    } finally {
+      console.error('Error loading data:', err);
+      setError('Failed to load dashboard data.');
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchData();
+    loadData();
   }, []);
 
   if (loading) {
@@ -134,13 +128,13 @@ export default function Dashboard() {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <div className="text-red-600 text-xl mb-4">{error}</div>
-          <button
-            onClick={fetchData}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 mx-auto"
-          >
-            <RefreshCw className="h-4 w-4" />
-            <span>Retry</span>
-          </button>
+                      <button
+              onClick={loadData}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 mx-auto"
+            >
+              <RefreshCw className="h-4 w-4" />
+              <span>Retry</span>
+            </button>
         </div>
       </div>
     );
@@ -160,7 +154,7 @@ export default function Dashboard() {
               </div>
             </div>
             <button
-              onClick={fetchData}
+              onClick={loadData}
               className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
             >
               <RefreshCw className="h-4 w-4" />

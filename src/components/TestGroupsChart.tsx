@@ -47,7 +47,7 @@ export default function TestGroupsChart({ testGroups }: TestGroupsChartProps) {
       },
       tooltip: {
         callbacks: {
-          label: function(context: any) {
+          label: function(context: { dataset: { label?: string }, parsed: { y: number } }) {
             const label = context.dataset.label || '';
             const value = context.parsed.y;
             return `${label}: ${value}%`;
@@ -62,7 +62,7 @@ export default function TestGroupsChart({ testGroups }: TestGroupsChartProps) {
           color: '#f3f4f6',
         },
         ticks: {
-          callback: function(value: any) {
+          callback: function(value: string | number) {
             return value + '%';
           }
         }
